@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/industries", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/businesses", "destination": "/index.html" },
+    { "source": "/businesses/:path*", "destination": "/index.html" }
+  ]
+}

@@ -1,250 +1,145 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Copy, Mail } from "lucide-react";
-import { SectionHeading, SectionShell } from "./SectionShell";
-import { APEX_BUSINESSES } from "@/src/data/businesses";
+// src/components/corporate/BusinessEnquirySection.tsx
 
-const field =
-  "w-full min-w-0 rounded-md border border-[var(--apex-border)] bg-[var(--apex-bg)] px-4 py-3 text-base text-[var(--apex-text-primary)] placeholder:text-[var(--apex-text-secondary)] focus-visible:outline-2 focus-visible:outline-[#F28C28]";
-const label = "mb-2 block text-sm font-medium text-[var(--apex-text-primary)]";
-const primary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#F28C28] px-5 py-3 text-sm font-semibold text-[#111418] hover:bg-[#FF9F43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F28C28]";
-const secondary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[var(--apex-border)] px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#F28C28]";
-const recipient =
-  (import.meta.env.VITE_APEX_ENQUIRY_EMAIL as string | undefined)?.trim() || "";
+import {
+  ArrowUpRight,
+  Mail,
+  Phone,
+  MapPin,
+  ShieldCheck,
+  Building2,
+} from "lucide-react";
+
+import { SectionHeading, SectionShell } from "./SectionShell";
+import BusinessEnquiryForm from "../BusinessEnquiryForm";
+
+const CONTACT_DETAILS = [
+  {
+    icon: Mail,
+    label: "Email us",
+    value: "info@apexgroup9.com",
+    href: "mailto:info@apexgroup9.com",
+  },
+  {
+    icon: Phone,
+    label: "Call us",
+    value: "+91 40 6636 9999",
+    href: "tel:+914066369999",
+  },
+  {
+    icon: MapPin,
+    label: "Corporate office",
+    value: "Somajiguda, Hyderabad, Telangana, India",
+    href: "https://www.google.com/maps/search/?api=1&query=GS+Mall+Somajiguda+Hyderabad",
+  },
+];
 
 export function BusinessEnquirySection() {
-  const [form, setForm] = useState({
-    company: "",
-    email: "",
-    phone: "",
-    division: APEX_BUSINESSES[0].name,
-    message: "",
-  });
-  const [brief, setBrief] = useState("");
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const resultRef = useRef<HTMLHeadingElement>(null);
-  const companyRef = useRef<HTMLInputElement>(null);
-  const wasPreview = useRef(false);
-  useEffect(() => {
-    if (brief) {
-      resultRef.current?.focus({ preventScroll: true });
-      wasPreview.current = true;
-    } else if (wasPreview.current) {
-      companyRef.current?.focus({ preventScroll: true });
-    }
-  }, [brief]);
-  const update = (key: keyof typeof form, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    setError("");
-  };
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (
-      !form.company.trim() ||
-      !form.message.trim() ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
-    ) {
-      setError(
-        "Please enter your name or organisation, a valid email address and your requirements.",
-      );
-      return;
-    }
-    setStatus("");
-    setError("");
-    setBrief(
-      [
-        "Apex Group Business Enquiry",
-        `Division: ${form.division}`,
-        `Organisation / Name: ${form.company.trim()}`,
-        `Reply email: ${form.email.trim()}`,
-        ...(form.phone.trim() ? [`Phone: ${form.phone.trim()}`] : []),
-        "",
-        "Requirements:",
-        form.message.trim(),
-      ].join("\n"),
-    );
-  }
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(brief);
-      setStatus("Enquiry copied.");
-    } catch {
-      setStatus(
-        "Copy is unavailable. Select and copy the enquiry text manually.",
-      );
-    }
-  }
-  const mailto = `mailto:${encodeURIComponent(recipient).replace(/%40/g, "@")}?subject=${encodeURIComponent(`Apex Group enquiry — ${form.division}`)}&body=${encodeURIComponent(brief)}`;
   return (
     <SectionShell id="contact">
-      <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
-        <div>
+      <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14 xl:gap-20">
+        {/* Left side — content and contact details */}
+        <div className="min-w-0">
           <SectionHeading
             id="contact"
             eyebrow="Business enquiries"
             title="Discuss your next requirement with Apex Group."
-            description="Tell us about the products or services you need, your application and expected supply requirements. Choose the relevant business division to prepare your enquiry."
+            description="Connect with our team to explore products, services, business opportunities and specialist solutions across our business divisions."
           />
+
+          {/* Business information */}
           <div
             data-corporate-reveal
-            className="border-l-2 border-[#F28C28] pl-4 text-sm leading-relaxed text-[var(--apex-text-secondary)]"
+            className="mt-6 flex items-start gap-4 rounded-xl border border-[#F28C28]/20 bg-[#F28C28]/5 p-4 sm:p-5"
           >
-            For quotations, product availability and technical specifications,
-            include your preferred location and quantities wherever possible.
-          </div>
-        </div>
-        <div
-          data-corporate-reveal
-          className="min-w-0 rounded-xl border border-[var(--apex-border)] apex-theme-surface p-5 sm:p-8"
-        >
-          {brief ? (
-            <div className="space-y-5">
-              <h3
-                ref={resultRef}
-                tabIndex={-1}
-                className="font-display text-2xl font-semibold"
-              >
-                Your enquiry is ready
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F28C28]/10 text-[#F28C28]">
+              <Building2 size={22} strokeWidth={1.6} />
+            </div>
+
+            <div className="min-w-0">
+              <h3 className="font-display text-base font-semibold text-[var(--apex-text-primary)]">
+                Let's build something together.
               </h3>
-              <p className="text-sm leading-relaxed text-[var(--apex-text-secondary)]">
-                This is a draft, not a submitted enquiry. Open your email
-                application to send it.
-                {!recipient &&
-                  " Add the appropriate business email address before sending."}
-              </p>
-              <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[var(--apex-border)] p-4 text-sm leading-relaxed">
-                {brief}
-              </pre>
-              <div className="flex flex-wrap gap-3">
-                <a href={mailto} className={primary}>
-                  <Mail size={17} /> Open email draft
-                </a>
-                <button type="button" onClick={copy} className={secondary}>
-                  <Copy size={17} /> Copy enquiry
-                </button>
-                <button
-                  type="button"
-                  className={secondary}
-                  onClick={() => {
-                    setBrief("");
-                    setStatus("");
-                  }}
-                >
-                  Edit enquiry
-                </button>
-              </div>
-              <p role="status" className="text-sm">
-                {status}
+
+              <p className="mt-2 text-sm leading-[1.8] text-[var(--apex-text-secondary)]">
+                For quotations, product availability and technical
+                specifications, include your preferred location, application and
+                quantities wherever possible.
               </p>
             </div>
-          ) : (
-            <form onSubmit={submit} className="space-y-5">
-              <h3 className="font-display text-2xl font-semibold">
-                Business enquiry
-              </h3>
-              <p className="text-sm text-[var(--apex-text-secondary)]">
-                All fields except phone are required.
-              </p>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="min-w-0">
-                  <label htmlFor="enquiry-company" className={label}>
-                    Name / Organisation
-                  </label>
-                  <input
-                    ref={companyRef}
-                    id="enquiry-company"
-                    autoComplete="organization"
-                    required
-                    maxLength={160}
-                    value={form.company}
-                    onChange={(e) => update("company", e.target.value)}
-                    className={field}
-                    placeholder="Your name or company"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label htmlFor="enquiry-email" className={label}>
-                    Email address
-                  </label>
-                  <input
-                    id="enquiry-email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    maxLength={254}
-                    value={form.email}
-                    onChange={(e) => update("email", e.target.value)}
-                    className={field}
-                    placeholder="name@company.com"
-                  />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="enquiry-phone" className={label}>
-                  Phone (optional)
-                </label>
-                <input
-                  id="enquiry-phone"
-                  type="tel"
-                  autoComplete="tel"
-                  maxLength={40}
-                  value={form.phone}
-                  onChange={(e) => update("phone", e.target.value)}
-                  className={field}
-                  placeholder="Phone with country code"
-                />
-              </div>
-              <div>
-                <label htmlFor="enquiry-division" className={label}>
-                  Business division
-                </label>
-                <select
-                  id="enquiry-division"
-                  required
-                  value={form.division}
-                  onChange={(e) => update("division", e.target.value)}
-                  className={field}
+          </div>
+
+          {/* Contact information */}
+          <div data-corporate-reveal className="mt-8 space-y-3 sm:mt-10">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px w-7 bg-[#F28C28]" />
+
+              <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#F28C28]">
+                Connect directly
+              </span>
+            </div>
+
+            {CONTACT_DETAILS.map((contact) => {
+              const Icon = contact.icon;
+              const isExternal = contact.href.startsWith("https://");
+
+              return (
+                <a
+                  key={contact.label}
+                  href={contact.href}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--apex-border)] bg-[var(--apex-surface)] p-4 transition-colors duration-300 hover:border-[#F28C28]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F28C28] sm:gap-4"
                 >
-                  {APEX_BUSINESSES.map((biz) => (
-                    <option key={biz.id} value={biz.name}>
-                      {biz.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="enquiry-message" className={label}>
-                  Your requirements
-                </label>
-                <textarea
-                  id="enquiry-message"
-                  required
-                  rows={5}
-                  maxLength={1500}
-                  value={form.message}
-                  onChange={(e) => update("message", e.target.value)}
-                  className={`${field} resize-y`}
-                  placeholder="Product, quantity, application or service required…"
-                />
-              </div>
-              {error && (
-                <p role="alert" className="text-sm font-medium">
-                  {error}
-                </p>
-              )}
-              <button type="submit" className={`${primary} w-full sm:w-auto`}>
-                Prepare enquiry <ArrowRight size={17} />
-              </button>
-              <p className="text-xs leading-relaxed text-[var(--apex-text-secondary)]">
-                Review your enquiry before sending it through your email
-                application.
-              </p>
-            </form>
-          )}
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#F28C28]/15 bg-[#F28C28]/10 text-[#F28C28] transition-colors duration-300 group-hover:bg-[#F28C28] group-hover:text-[#101820]">
+                    <Icon size={20} strokeWidth={1.7} />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-medium uppercase tracking-wider text-[var(--apex-text-secondary)]">
+                      {contact.label}
+                    </span>
+
+                    <span className="mt-1 block break-words text-sm font-semibold leading-relaxed text-[var(--apex-text-primary)] transition-colors group-hover:text-[#F28C28] [overflow-wrap:anywhere]">
+                      {contact.value}
+                    </span>
+                  </div>
+
+                  <ArrowUpRight
+                    size={17}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--apex-text-secondary)] transition-colors group-hover:text-[#F28C28]"
+                  />
+                </a>
+              );
+            })}
+          </div>
+
+          {/* Privacy information */}
+          <div
+            data-corporate-reveal
+            className="mt-6 flex items-start gap-3 border-l-2 border-[#F28C28] pl-4"
+          >
+            <ShieldCheck
+              size={19}
+              strokeWidth={1.7}
+              className="mt-0.5 shrink-0 text-[#F28C28]"
+              aria-hidden="true"
+            />
+
+            <p className="text-xs leading-[1.8] text-[var(--apex-text-secondary)]">
+              Your information will be used to process your enquiry and connect
+              you with the relevant Apex Group business division.
+            </p>
+          </div>
+        </div>
+
+        {/* Right side — reusable Google Sheets enquiry form */}
+        <div data-corporate-reveal className="w-full min-w-0">
+          <BusinessEnquiryForm />
         </div>
       </div>
     </SectionShell>
   );
 }
+
+export default BusinessEnquirySection;

@@ -1,5 +1,6 @@
 // src\pages\HomePage.tsx
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import {
   createInitialExperienceState,
   initMasterScrollTimeline,
@@ -10,17 +11,15 @@ import {
   getSceneKeyframes,
   type LiveExperienceState,
 } from "../animations/sceneConfig";
-import { ChapterProgressIndicator } from "../components/layout/ChapterProgressIndicator";
-import { DevToolsOverlay } from "../components/layout/DevToolsOverlay";
 import { Navbar } from "../components/layout/Navbar";
 import { BusinessStageSection } from "../components/sections/BusinessStageSection";
 import { CorporateGroupSection } from "../components/sections/CorporateGroupSection";
 import { FinaleSection } from "../components/sections/FinaleSection";
 import { HeroSection } from "../components/sections/HeroSection";
-import { APEX_BUSINESSES } from "../data/businesses";
+import { APEX_BUSINESSES, SCENE_CHAPTERS } from "../data/businesses";
 import { MasterCanvas } from "../experience/MasterCanvas";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { useThemeMode } from "../hooks/useThemeMode";
+import type { useThemeMode } from "../hooks/useThemeMode";
 import { useViewportMode } from "../hooks/useViewportMode";
 
 const STAGE_PAIRS = [
@@ -61,23 +60,25 @@ const STAGE_PAIRS = [
   },
 ];
 
-export function HomePage() {
+interface HomePageProps {
+  themeState: ReturnType<typeof useThemeMode>;
+}
+
+export function HomePage({ themeState }: HomePageProps) {
   const viewportMode = useViewportMode();
   const reducedMotion = useReducedMotion();
-  const { theme, isDay, toggleTheme } = useThemeMode();
+  const { theme, isDay, toggleTheme } = themeState;
+  const location = useLocation();
 
   const keyframes = useMemo(
     () => getSceneKeyframes(viewportMode),
     [viewportMode],
   );
-
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const timelineCtrlRef = useRef<MasterTimelineController | null>(null);
   const stateRef = useRef<LiveExperienceState>(
     createInitialExperienceState(keyframes, isDay ? 1 : 0),
   );
-
-  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
 
   useEffect(() => {
     stateRef.current.themeTarget = isDay ? 1 : 0;
@@ -92,13 +93,12 @@ export function HomePage() {
       stateRef.current.scrollProgress,
       stateRef.current.interpolated,
     );
-
     const ctrl = initMasterScrollTimeline(
       el,
       keyframes,
       stateRef,
       reducedMotion,
-      (nextIndex) => setActiveSceneIndex(nextIndex),
+      () => {},
     );
     timelineCtrlRef.current = ctrl;
 
@@ -109,11 +109,36 @@ export function HomePage() {
   }, [keyframes, reducedMotion]);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const scene = params.get("scene");
+    const section = params.get("section") ?? (location.hash.slice(1) || null);
+    const frame = requestAnimationFrame(() => {
+      const ctrl = timelineCtrlRef.current;
+      if (!ctrl) return;
+      if (scene !== null && /^\d+$/.test(scene)) {
+        const index = Number(scene);
+        if (index >= 0 && index < SCENE_CHAPTERS.length) {
+          ctrl.scrollToScene(index);
+          return;
+        }
+      }
+      if (section && document.getElementById(section)) {
+        ctrl.scrollToElement(section);
+      } else {
+        ctrl.scrollToScene(0);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.key, location.search, location.hash]);
+
+  useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
-      stateRef.current.mouseNorm.x = nx;
-      stateRef.current.mouseNorm.y = ny;
+      stateRef.current.mouseNorm.x =
+        (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      stateRef.current.mouseNorm.y = -(
+        (e.clientY / Math.max(1, window.innerHeight)) * 2 -
+        1
+      );
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     return () => window.removeEventListener("pointermove", onPointerMove);
@@ -133,21 +158,18 @@ export function HomePage() {
       className="relative min-h-screen apex-theme-bg text-[var(--apex-text-primary)]"
     >
       <MasterCanvas stateRef={stateRef} />
-
       <Navbar
         theme={theme}
         onToggleTheme={toggleTheme}
         onNavigateSection={handleNavigateSection}
         onJumpToScene={handleJumpToScene}
       />
-
       <main className="relative z-10">
         <div ref={scrollTrackRef} className="relative">
           <HeroSection
             onExplore={() => handleJumpToScene(1)}
             onDirectory={() => handleNavigateSection("businesses")}
           />
-
           {STAGE_PAIRS.map((pair) => {
             const biz = APEX_BUSINESSES[pair.bizIdx];
             return (
@@ -173,24 +195,16 @@ export function HomePage() {
               </div>
             );
           })}
-
           <FinaleSection
             onExploreDirectory={() => handleNavigateSection("businesses")}
           />
         </div>
-
         <CorporateGroupSection
+          theme={theme}
           onJumpToBusinessScene={handleJumpToScene}
           onNavigateSection={handleNavigateSection}
         />
       </main>
-
-      <ChapterProgressIndicator
-        activeSceneIndex={activeSceneIndex}
-        onSelectScene={handleJumpToScene}
-      />
-
-      {/* <DevToolsOverlay /> */}
     </div>
   );
 }

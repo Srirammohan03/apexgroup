@@ -1,3 +1,4 @@
+// src\data\businesses.ts
 import roadLinesImage from '../assets/images/biz_road_lines_1795516479774.jpg';
 import bioFuelImage from '../assets/images/biz_bio_fuel_1795516480181.jpg';
 import pranarImage from '../assets/images/biz_pranar_oils_1795516480756.jpg';
